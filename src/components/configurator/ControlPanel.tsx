@@ -871,7 +871,7 @@ export default function ControlPanel({
       >
         <div className="space-y-2.5">
           <ColorSwatchRow
-            label="Metallic Finish"
+            label="Glossy Finish"
             swatches={BODY_COLORS}
             current={config.mainColor}
             metallic={true}
@@ -880,6 +880,22 @@ export default function ControlPanel({
               setConfig((p) => { trackStudioEvent("PAINT_CHANGED", { hex, matte: false, finish: "High-Gloss Mirror Finish" }); return { ...p, mainColor: hex, mattePaint: false }; })
             }
           />
+          {!config.mattePaint && (
+            <SliderRow
+              label="Glossy Coat Roughness"
+              value={config.glossyClearcoatRoughness ?? 0.008}
+              min={0}
+              max={1}
+              step={0.01}
+              onChange={(v) =>
+                setConfig((p) => ({
+                  ...p,
+                  mattePaint: false,
+                  glossyClearcoatRoughness: v,
+                }))
+              }
+            />
+          )}
           <ColorSwatchRow
             label="Matte Finish"
             swatches={MATTE_BODY_COLORS}
