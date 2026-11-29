@@ -180,6 +180,7 @@ export default function Home() {
       ...prev,
       selectedModel: modelId,
       accentColor: model.accentColor, // reset accent to car default
+      rotationY: 0, // reset view angle so view selection icons unhighlight for reselection on the new model
       isAnimated: false,
       viewMode: "exterior",
     }));

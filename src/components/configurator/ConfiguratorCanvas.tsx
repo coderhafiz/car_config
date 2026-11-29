@@ -606,15 +606,21 @@ export default function ConfiguratorCanvas({
   captureRef,
 }: ConfiguratorCanvasProps) {
   const carRotationRef = useRef(config.rotationY);
+  const prevModelRef = useRef(config.selectedModel);
 
   // Sync programmatic angle preset changes (Front, Back, Left, Right) to carRotationRef via shortest angular path
   useEffect(() => {
+    if (prevModelRef.current !== config.selectedModel) {
+      prevModelRef.current = config.selectedModel;
+      carRotationRef.current = config.rotationY;
+      return;
+    }
     const cur = carRotationRef.current;
     let diff = (config.rotationY - cur) % (Math.PI * 2);
     if (diff > Math.PI) diff -= Math.PI * 2;
     if (diff < -Math.PI) diff += Math.PI * 2;
     carRotationRef.current = cur + diff;
-  }, [config.rotationY]);
+  }, [config.rotationY, config.selectedModel]);
 
   const handlePlacementHit = (
     pos: [number, number, number],
@@ -667,6 +673,7 @@ export default function ConfiguratorCanvas({
     });
   };
   const isDraggingCarRef = useRef(false);
+  const didMoveCarRef = useRef(false);
   const lastPointerXRef = useRef(0);
   const [isMobileViewport] = useState(
     () =>
@@ -684,6 +691,7 @@ export default function ConfiguratorCanvas({
     }
     if (e.button !== 0 || !canDragRotateCar) return;
     isDraggingCarRef.current = true;
+    didMoveCarRef.current = false;
     lastPointerXRef.current = e.clientX;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -695,6 +703,9 @@ export default function ConfiguratorCanvas({
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingCarRef.current || !canDragRotateCar) return;
     const deltaX = e.clientX - lastPointerXRef.current;
+    if (Math.abs(deltaX) > 0) {
+      didMoveCarRef.current = true;
+    }
     lastPointerXRef.current = e.clientX;
     carRotationRef.current += deltaX * 0.007;
   };
@@ -702,6 +713,11 @@ export default function ConfiguratorCanvas({
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isDraggingCarRef.current) {
       isDraggingCarRef.current = false;
+      if (didMoveCarRef.current && setConfig) {
+        const finalRot = carRotationRef.current;
+        setConfig((prev) => ({ ...prev, rotationY: finalRot }));
+      }
+      didMoveCarRef.current = false;
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
       } catch {
