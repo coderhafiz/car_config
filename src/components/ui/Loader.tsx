@@ -307,7 +307,7 @@ export default function Loader({
               {isFirstVisit ? (
                 <>
                   <span className="font-semibold text-white">
-                    Preparing the 3D configurator environment for your first visit.
+                    Preparing the 3D configurator environment.
                   </span>{" "}
                   <span className="text-[#d2e2ea]/70">
                     This one-time setup caches the studio assets on your device — subsequent visits will not take as long.
