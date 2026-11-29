@@ -87,6 +87,8 @@ export interface ConfigState {
   selectedTexture: string;
   /** True when the selected exterior paint is a matte finish */
   mattePaint: boolean;
+  /** Temporary clearcoat roughness tuning override (0.00 - 1.00) */
+  clearcoatRoughness?: number;
   wheelColor?: string;
   caliperColor?: string;
   windowTint?: "clear" | "smoke" | "limo";
@@ -2798,7 +2800,7 @@ export function Model({
         mat.metalness = 0.68;
         mat.roughness = 0.38;
         mat.clearcoat = 1.0;
-        mat.clearcoatRoughness = 0.48;
+        mat.clearcoatRoughness = config.clearcoatRoughness ?? 0.48;
         mat.ior = 1.5;
         mat.reflectivity = 0.6;
         mat.specularIntensity = 0.55;
@@ -2810,7 +2812,7 @@ export function Model({
         mat.metalness = 0.78;
         mat.roughness = 0.12;
         mat.clearcoat = 1.0;
-        mat.clearcoatRoughness = 0.008;
+        mat.clearcoatRoughness = config.clearcoatRoughness ?? 0.008;
         mat.ior = 1.65;
         mat.reflectivity = 1.0;
         mat.specularIntensity = 1.35;
@@ -2820,7 +2822,7 @@ export function Model({
         mat.needsUpdate = true;
       }
     }
-  }, [scene, config.mattePaint, config.selectedModel]);
+  }, [scene, config.mattePaint, config.selectedModel, config.clearcoatRoughness]);
 
   // When switching models, flag immediate sync without mutating local variables in effect
   useEffect(() => {
