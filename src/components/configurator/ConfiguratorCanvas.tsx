@@ -93,6 +93,17 @@ function SceneContent({
   const { size } = useThree();
   const isMobile = size.width < 640;
   const isLandscape = size.width > size.height;
+  const isMobileDevice = useMemo(
+    () =>
+      isMobile ||
+      size.width < 768 ||
+      (typeof navigator !== "undefined" &&
+        (/Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(
+          navigator.userAgent,
+        ) ||
+          navigator.maxTouchPoints > 1)),
+    [isMobile, size.width],
+  );
 
   const modelInfo =
     MODELS.find((m) => m.id === config.selectedModel) || MODELS[0];
@@ -503,12 +514,20 @@ function SceneContent({
         }
       />
 
-      {/* Studio HDRI Environment Lighting (story_studio_05_1k.hdr) */}
-      <Environment
-        files="/hdri/story_studio_05_1k.hdr"
-        environmentIntensity={0.65 * config.lightIntensity}
-        background={false}
-      />
+      {!isMobileDevice ? (
+        <Environment
+          files="/hdri/story_studio_05_1k.hdr"
+          environmentIntensity={0.65 * config.lightIntensity}
+          background={false}
+        />
+      ) : (
+        <directionalLight
+          position={[45, 120, 50]}
+          intensity={config.lightIntensity * 2.4}
+          color="#fffbf7"
+          castShadow={false}
+        />
+      )}
 
       <ambientLight
         ref={ambientLightRef}
