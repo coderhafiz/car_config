@@ -37,6 +37,14 @@ if (typeof window !== "undefined") {
   };
 }
 
+// Studio HDRI as a gain-map set: [SDR base, gain map, metadata] (order required by GainMapLoader).
+// Stable module-level reference so useLoader's cache key never changes between renders.
+const HDRI_GAINMAP_FILES = [
+  "/hdri/story_studio_05_1k.jpg",
+  "/hdri/story_studio_05_1k-gainmap.jpg",
+  "/hdri/story_studio_05_1k.json",
+];
+
 interface ConfiguratorCanvasProps {
   onLoaded: () => void;
   config: ConfigState;
@@ -516,7 +524,9 @@ function SceneContent({
 
       {!isMobileDevice ? (
         <Environment
-          files="/hdri/story_studio_05_1k.hdr"
+          // Gain-map HDR (SDR JPEG + gain map JPEG + metadata, ~67 KB) decoded on the GPU
+          // via @monogrid/gainmap-js — replaces the 1.38 MB Radiance .hdr
+          files={HDRI_GAINMAP_FILES}
           environmentIntensity={0.65 * config.lightIntensity}
           background={false}
         />
