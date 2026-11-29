@@ -7,7 +7,14 @@ import {
   DEFAULT_STICKERS,
   DecalConfig,
 } from "./Model";
-import { Dispatch, SetStateAction, useMemo, useState, useEffect } from "react";
+import {
+  Dispatch,
+  SetStateAction,
+  useMemo,
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronDown,
@@ -479,6 +486,125 @@ export default function ControlPanel({
     () => MODELS.find((m) => m.id === config.selectedModel) || MODELS[0],
     [config.selectedModel],
   );
+
+  // Mobile horizontal bar touch-drag state
+  const dragStartYRef = useRef<number | null>(null);
+  const dragDeltaYRef = useRef<number>(0);
+  const didDragTriggerRef = useRef<boolean>(false);
+
+  // Camera azimuth for Front / Back / Left / Right car orientation presets
+  const cameraAzimuth = useMemo(() => {
+    const pos = activeModel.exteriorCamera.position;
+    return Math.atan2(pos[0], pos[2]);
+  }, [activeModel]);
+
+  const carAngleViews = useMemo(
+    () => [
+      { id: "front" as const, label: "Front", angle: cameraAzimuth },
+      { id: "back" as const, label: "Back", angle: cameraAzimuth + Math.PI },
+      { id: "left" as const, label: "Left", angle: cameraAzimuth - Math.PI / 2 },
+      { id: "right" as const, label: "Right", angle: cameraAzimuth + Math.PI / 2 },
+    ],
+    [cameraAzimuth],
+  );
+
+  const activeAngleId = useMemo(() => {
+    if (config.viewMode !== "exterior") return null;
+    const norm = (a: number) => {
+      let r = a % (Math.PI * 2);
+      if (r > Math.PI) r -= Math.PI * 2;
+      if (r < -Math.PI) r += Math.PI * 2;
+      return r;
+    };
+    const cur = norm(config.rotationY);
+    for (const v of carAngleViews) {
+      if (Math.abs(norm(cur - v.angle)) < 0.18) return v.id;
+    }
+    return null;
+  }, [config.rotationY, config.viewMode, carAngleViews]);
+
+  const handleSelectCarAngle = (
+    viewId: "front" | "back" | "left" | "right",
+    angleRad: number,
+  ) => {
+    trackStudioEvent("VIEW_MODE_TOGGLED", {
+      angle:
+        viewId === "front"
+          ? "Front Fascia & Grille (0°)"
+          : viewId === "back"
+            ? "Rear Fascia & Diffuser (180°)"
+            : viewId === "left"
+              ? "Driver Side Profile (90°)"
+              : "Passenger Side Profile (270°)",
+    });
+    setConfig((prev) => ({
+      ...prev,
+      rotationY: angleRad,
+      viewMode: "exterior",
+      isAnimated: false,
+    }));
+  };
+
+  const renderAngleIcon = (viewId: "front" | "back" | "left" | "right") => {
+    switch (viewId) {
+      case "front":
+        return (
+          <svg viewBox="0 0 36 20" className="w-6 h-3.5 shrink-0" fill="none">
+            <path
+              d="M6 15L8.5 7.5C9.2 5.8 11 5 13 5H23C25 5 26.8 5.8 27.5 7.5L30 15H6Z"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <rect x="4.5" y="13.5" width="4" height="4" rx="1" fill="currentColor" />
+            <rect x="27.5" y="13.5" width="4" height="4" rx="1" fill="currentColor" />
+            <path d="M8.5 11.5H12.5M23.5 11.5H27.5" stroke="#026dfe" strokeWidth="1.8" strokeLinecap="round" />
+            <rect x="14.5" y="12" width="7" height="2.2" rx="0.8" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
+        );
+      case "back":
+        return (
+          <svg viewBox="0 0 36 20" className="w-6 h-3.5 shrink-0" fill="none">
+            <path d="M7 4.5H29" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path
+              d="M6 15L8.5 7.5C9.2 5.8 11 5 13 5H23C25 5 26.8 5.8 27.5 7.5L30 15H6Z"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <rect x="4.5" y="13.5" width="4" height="4" rx="1" fill="currentColor" />
+            <rect x="27.5" y="13.5" width="4" height="4" rx="1" fill="currentColor" />
+            <path d="M8 11H28" stroke="#d16b54" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        );
+      case "left":
+        return (
+          <svg viewBox="0 0 40 20" className="w-6 h-3.5 shrink-0" fill="none">
+            <path
+              d="M4 14L7 10.5L15 6.5H27L33 10L36 14H4Z"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <circle cx="11" cy="14.5" r="3" fill="currentColor" />
+            <circle cx="29" cy="14.5" r="3" fill="currentColor" />
+          </svg>
+        );
+      case "right":
+        return (
+          <svg viewBox="0 0 40 20" className="w-6 h-3.5 shrink-0" fill="none">
+            <path
+              d="M36 14L33 10.5L25 6.5H13L7 10L4 14H36Z"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <circle cx="11" cy="14.5" r="3" fill="currentColor" />
+            <circle cx="29" cy="14.5" r="3" fill="currentColor" />
+          </svg>
+        );
+    }
+  };
 
   // Car selection: group by brand
   const activeSticker = useMemo(() => {
@@ -1272,67 +1398,171 @@ export default function ControlPanel({
   );
 
   return (
-    <div className="fixed bottom-0 sm:bottom-auto sm:top-24 left-0 w-full sm:left-auto sm:right-6 sm:w-102 z-40 select-none landscape-optimized-panel">
-      {/* Mobile pan hint */}
-      <div className="absolute -top-10 left-1/2 -translate-x-1/2 pointer-events-none sm:hidden">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="px-4 py-2 glass rounded-[3px] flex items-center gap-2 whitespace-nowrap border border-glass-border shadow-xl"
-        >
-          <div
-            className="w-1.5 h-1.5 rounded-full animate-pulse"
-            style={{ backgroundColor: "var(--brand-secondary)" }}
-          />
-          <p className="text-[9px] font-semibold text-text-muted uppercase tracking-[0.2em]">
-            Drag to rotate vehicle
-          </p>
-        </motion.div>
+    <>
+      {/* Desktop 4-Angle Quick View Switcher (Positioned at bottom-center where the purple arrow indicates) */}
+      <div className="hidden sm:flex fixed bottom-10 left-[38%] lg:left-[40%] -translate-x-1/2 z-30 pointer-events-auto items-center gap-2 p-1.5 glass rounded-sm border border-glass-border shadow-2xl">
+        {carAngleViews.map((v) => {
+          const isSelected = activeAngleId === v.id;
+          return (
+            <button
+              key={v.id}
+              type="button"
+              onClick={() => handleSelectCarAngle(v.id, v.angle)}
+              className={`px-3 py-1.5 rounded-[3px] border flex items-center gap-2 transition-all cursor-pointer ${
+                isSelected
+                  ? "bg-brand/25 border-[#d16b54] text-white shadow-md"
+                  : "border-transparent hover:border-glass-border hover:bg-white/5 text-text-muted hover:text-white"
+              }`}
+              title={`Switch to ${v.label} View`}
+            >
+              {renderAngleIcon(v.id)}
+              <span className="text-[9px] font-bold uppercase tracking-[0.18em]">
+                {v.label}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Ceer Motors inspired architectural glass panel */}
-      <div className="glass rounded-t-sm rounded-b-none sm:rounded-sm p-0 shadow-2xl flex flex-col sm:max-h-[calc(100dvh-120px)] overflow-hidden will-change-transform">
-        {/* Header */}
-        <div
-          className="px-5 py-3.5 border-b border-glass-border flex items-center justify-between cursor-pointer group"
-          onClick={() => setIsCollapsed(!isCollapsed)}
-        >
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold uppercase tracking-[0.14em] text-text-main leading-tight">
-              {activeModel.name}
-            </h2>
-            <span className="text-[9px] tracking-[0.22em] text-text-muted font-semibold">
-              {activeModel.brand.toUpperCase()} · customly-U
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            {/* Mobile price display inside config panel header */}
-            <div className="text-right sm:hidden">
-              <div className="flex items-baseline justify-end gap-1.5">
-                <span className="text-sm font-bold tabular-nums text-text-main leading-none">
-                  ${activeModel.price.toLocaleString()}
+      <div className="fixed bottom-0 sm:bottom-auto sm:top-24 left-0 w-full sm:left-auto sm:right-6 sm:w-102 z-40 select-none landscape-optimized-panel">
+        {/* Mobile pan hint */}
+        <div className="absolute -top-10 left-1/2 -translate-x-1/2 pointer-events-none sm:hidden">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="px-4 py-2 glass rounded-[3px] flex items-center gap-2 whitespace-nowrap border border-glass-border shadow-xl"
+          >
+            <div
+              className="w-1.5 h-1.5 rounded-full animate-pulse"
+              style={{ backgroundColor: "var(--brand-secondary)" }}
+            />
+            <p className="text-[9px] font-semibold text-text-muted uppercase tracking-[0.2em]">
+              Drag to rotate vehicle
+            </p>
+          </motion.div>
+        </div>
+
+        {/* Ceer Motors inspired architectural glass panel */}
+        <div className="glass rounded-t-sm rounded-b-none sm:rounded-sm p-0 shadow-2xl flex flex-col sm:max-h-[calc(100dvh-120px)] overflow-hidden will-change-transform">
+          {/* Mobile Draggable Horizontal Handle Bar + Header */}
+          <div
+            className="border-b border-glass-border cursor-pointer group touch-none"
+            onPointerDown={(e) => {
+              if (window.innerWidth >= 640) return;
+              dragStartYRef.current = e.clientY;
+              dragDeltaYRef.current = 0;
+              didDragTriggerRef.current = false;
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                // ignore
+              }
+            }}
+            onPointerMove={(e) => {
+              if (dragStartYRef.current === null || window.innerWidth >= 640)
+                return;
+              const deltaY = e.clientY - dragStartYRef.current;
+              dragDeltaYRef.current = deltaY;
+              if (deltaY < -20 && isCollapsed) {
+                setIsCollapsed(false);
+                didDragTriggerRef.current = true;
+              } else if (deltaY > 20 && !isCollapsed) {
+                setIsCollapsed(true);
+                didDragTriggerRef.current = true;
+              }
+            }}
+            onPointerUp={(e) => {
+              if (window.innerWidth < 640) {
+                try {
+                  e.currentTarget.releasePointerCapture(e.pointerId);
+                } catch {
+                  // ignore
+                }
+                if (
+                  !didDragTriggerRef.current &&
+                  Math.abs(dragDeltaYRef.current) < 12
+                ) {
+                  setIsCollapsed(!isCollapsed);
+                }
+                dragStartYRef.current = null;
+                dragDeltaYRef.current = 0;
+                didDragTriggerRef.current = false;
+              }
+            }}
+            onClick={() => {
+              if (window.innerWidth >= 640) {
+                setIsCollapsed(!isCollapsed);
+              }
+            }}
+          >
+            {/* Common Horizontal Drag Handle Bar on Mobile Screens (Replaces expand arrow button on mobile) */}
+            <div className="sm:hidden w-full pt-2.5 pb-1 flex flex-col items-center justify-center">
+              <div className="w-11 h-1.5 rounded-full bg-white/35 group-hover:bg-white/60 active:bg-[#d16b54] transition-colors" />
+            </div>
+
+            <div className="px-5 py-2.5 sm:py-3.5 flex items-center justify-between">
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold uppercase tracking-[0.14em] text-text-main leading-tight">
+                  {activeModel.name}
+                </h2>
+                <span className="text-[9px] tracking-[0.22em] text-text-muted font-semibold">
+                  {activeModel.brand.toUpperCase()} · customly-U
                 </span>
               </div>
-              <span className="block text-[8px] uppercase tracking-[0.18em] text-text-muted font-semibold mt-0.5">
-                Total Base Price
-              </span>
+              <div className="flex items-center gap-3">
+                {/* Mobile price display inside config panel header */}
+                <div className="text-right sm:hidden">
+                  <div className="flex items-baseline justify-end gap-1.5">
+                    <span className="text-sm font-bold tabular-nums text-text-main leading-none">
+                      ${activeModel.price.toLocaleString()}
+                    </span>
+                  </div>
+                  <span className="block text-[8px] uppercase tracking-[0.18em] text-text-muted font-semibold mt-0.5">
+                    Total Base Price
+                  </span>
+                </div>
+                {/* Expand/Collapse Arrow Button (Desktop Only — Hidden on Mobile) */}
+                <button
+                  type="button"
+                  className="hidden sm:flex p-1.5 rounded-xs border border-glass-border hover:bg-white/10 transition-colors"
+                >
+                  {isSafari ? (
+                    <ChevronUp
+                      className={`w-3.5 h-3.5 text-text-main transition-transform duration-300 ${isCollapsed ? "" : "rotate-180"}`}
+                    />
+                  ) : isCollapsed ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-text-main" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-text-main" />
+                  )}
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              className="p-1.5 rounded-xs border border-glass-border hover:bg-white/10 transition-colors"
-            >
-              {isSafari ? (
-                <ChevronUp
-                  className={`w-3.5 h-3.5 text-text-main transition-transform duration-300 ${isCollapsed ? "" : "rotate-180"}`}
-                />
-              ) : isCollapsed ? (
-                <ChevronUp className="w-3.5 h-3.5 text-text-main" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5 text-text-main" />
-              )}
-            </button>
           </div>
-        </div>
+
+          {/* Mobile 4-Angle Thumbnail/Icon Switcher Bar (Close to the top of the config panel on mobile screens) */}
+          <div className="sm:hidden px-3.5 py-2 border-b border-glass-border bg-black/20 grid grid-cols-4 gap-1.5">
+            {carAngleViews.map((v) => {
+              const isSelected = activeAngleId === v.id;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => handleSelectCarAngle(v.id, v.angle)}
+                  className={`py-1.5 px-2 rounded-[3px] border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-brand/25 border-[#d16b54] text-white shadow-xs"
+                      : "glass border-glass-border text-text-muted hover:text-white"
+                  }`}
+                >
+                  {renderAngleIcon(v.id)}
+                  <span className="text-[8px] font-bold uppercase tracking-[0.16em]">
+                    {v.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
         {/* Scrollable body */}
         {isSafari ? (
@@ -1418,5 +1648,6 @@ export default function ControlPanel({
         )}
       </div>
     </div>
+    </>
   );
 }

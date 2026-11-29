@@ -607,6 +607,15 @@ export default function ConfiguratorCanvas({
 }: ConfiguratorCanvasProps) {
   const carRotationRef = useRef(config.rotationY);
 
+  // Sync programmatic angle preset changes (Front, Back, Left, Right) to carRotationRef via shortest angular path
+  useEffect(() => {
+    const cur = carRotationRef.current;
+    let diff = (config.rotationY - cur) % (Math.PI * 2);
+    if (diff > Math.PI) diff -= Math.PI * 2;
+    if (diff < -Math.PI) diff += Math.PI * 2;
+    carRotationRef.current = cur + diff;
+  }, [config.rotationY]);
+
   const handlePlacementHit = (
     pos: [number, number, number],
     rot: [number, number, number],
