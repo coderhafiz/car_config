@@ -34,6 +34,29 @@ export interface UTMParameters {
 const EVENTS_STORAGE_KEY = "customly_analytics_events";
 const LEADS_STORAGE_KEY = "customly_commission_leads";
 const UTM_STORAGE_KEY = "customly_utm_params";
+const VISITOR_SESSION_KEY = "customly_visitor_session_id";
+
+/**
+ * Returns a persistent unique visitor session ID for this browser/device
+ * so multiple interactions (paint, model, view clicks) from the same visitor
+ * are never counted as separate active visitors.
+ */
+export function getOrCreateVisitorSessionId(): string {
+  if (typeof window === "undefined") return "SES-SERVER";
+  try {
+    let sessionId =
+      localStorage.getItem(VISITOR_SESSION_KEY) ||
+      sessionStorage.getItem(VISITOR_SESSION_KEY);
+    if (!sessionId) {
+      sessionId = `SES-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      localStorage.setItem(VISITOR_SESSION_KEY, sessionId);
+      sessionStorage.setItem(VISITOR_SESSION_KEY, sessionId);
+    }
+    return sessionId;
+  } catch {
+    return "SES-LOCAL";
+  }
+}
 
 /**
  * Parses and stores UTM tracking parameters from URL query string or document referrer.
@@ -131,9 +154,18 @@ export function trackStudioEvent(
   setTimeout(() => {
     try {
       const utm = getStoredUTMParams();
+      const sessionId = getOrCreateVisitorSessionId();
+      const detectedDevice =
+        window.innerWidth < 768
+          ? "Mobile"
+          : window.innerWidth < 1024 && navigator.maxTouchPoints > 1
+            ? "Tablet"
+            : "Desktop";
 
       const mergedMetadata: Record<string, unknown> = {
+        device: detectedDevice,
         ...(metadata || {}),
+        sessionId: (metadata?.sessionId as string) || sessionId,
         utm_source: utm.utm_source,
         utm_medium: utm.utm_medium,
         utm_campaign: utm.utm_campaign,

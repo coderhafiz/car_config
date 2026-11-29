@@ -276,6 +276,22 @@ export async function fetchAllRealSavedBuilds(): Promise<RealSavedBuild[]> {
 }
 
 /**
+ * Resolves a stable visitor session ID for an event.
+ * Uses `e.metadata.sessionId` when present; for legacy events recorded before
+ * sessionId was persisted, groups them by device + UTM source/campaign so
+ * multiple clicks by the same visitor are not counted as separate visitors.
+ */
+export function resolveEventSessionId(e: TelemetryEvent): string {
+  if (e.metadata?.sessionId && typeof e.metadata.sessionId === "string") {
+    return e.metadata.sessionId;
+  }
+  const dev = String(e.metadata?.device || "Desktop");
+  const src = String(e.metadata?.utm_source || "direct");
+  const camp = String(e.metadata?.utm_campaign || "direct_studio");
+  return `SES-${dev.slice(0, 3).toUpperCase()}-${src.slice(0, 4).toUpperCase()}-${camp.slice(0, 4).toUpperCase()}`;
+}
+
+/**
  * Computes live Real Dashboard Metrics directly from events and leads.
  */
 export function computeRealDashboardMetrics(
@@ -291,10 +307,10 @@ export function computeRealDashboardMetrics(
   const totalConfigurations = Math.max(leads.length, events.filter((e) => e.eventName === "COMMISSION_SUBMITTED" || e.eventName === "SPEC_SHEET_OPENED").length);
   const completionRateNum = studioEnters > 0 ? ((totalConfigurations / studioEnters) * 100).toFixed(1) : "0.0";
 
-  // Calculate active visitors in last 30 minutes
+  // Calculate active visitors in last 30 minutes (deduplicated by visitor sessionId)
   const thirtyMinAgo = Date.now() - 30 * 60 * 1000;
   const recentEvents = events.filter((e) => new Date(e.timestamp).getTime() > thirtyMinAgo);
-  const uniqueRecentSessions = new Set(recentEvents.map((e) => (e.metadata?.sessionId as string) || e.id)).size;
+  const uniqueRecentSessions = new Set(recentEvents.map((e) => resolveEventSessionId(e))).size;
   const activeStudios = Math.max(1, uniqueRecentSessions);
 
   // Vehicle model breakdown from leads and MODEL_SELECTED events
@@ -757,21 +773,21 @@ export async function seedRealTelemetryData(): Promise<{ success: boolean; event
     metadata: Record<string, unknown>;
     created_at: string;
   }> = [
-    { id: `EVT-${Date.now()}-1`, event_name: "STUDIO_ENTER", metadata: { device: "Desktop", path: "/", utm_source: "instagram", utm_medium: "social_ad", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-2`, event_name: "STUDIO_ENTER", metadata: { device: "Mobile", path: "/", utm_source: "google", utm_medium: "cpc", utm_campaign: "bespoke_custom_cars" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-3`, event_name: "STUDIO_ENTER", metadata: { device: "Desktop", path: "/", utm_source: "youtube", utm_medium: "influencer", utm_campaign: "supercar_blondie_review" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-4`, event_name: "MODEL_SELECTED", metadata: { modelName: "Porsche 911 992", utm_source: "instagram", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-5`, event_name: "MODEL_SELECTED", metadata: { modelName: "Audi RS6 Avant", utm_source: "google", utm_campaign: "bespoke_custom_cars" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-6`, event_name: "PAINT_CHANGED", metadata: { finish: "Satin Matte Clearcoat", hex: "#d2b48c", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-7`, event_name: "PAINT_CHANGED", metadata: { finish: "High-Gloss Mirror Finish", hex: "#0a0a0a", utm_campaign: "bespoke_custom_cars" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-8`, event_name: "WHEELS_CHANGED", metadata: { wheelDesign: "Forged Aero Turbine", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-9`, event_name: "VIEW_MODE_TOGGLED", metadata: { angle: "Driver Side Profile (90°)", utm_campaign: "supercar_blondie_review" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-10`, event_name: "VIEW_MODE_TOGGLED", metadata: { angle: "3/4 Front Beauty View (45°)", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-11`, event_name: "AR_SESSION_STARTED", metadata: { arMode: "WebXR Hit-Test", angle: "AR Real-Car Camera (WebXR)", device: "Mobile", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-12`, event_name: "DECAL_APPLIED", metadata: { mode: "WebXR_AR_HitTest", location: "AR Real-Car Surface (WebXR)", stickerName: "Apex GT Crest", panelPreset: "door", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-13`, event_name: "AR_SNAPSHOT_CAPTURED", metadata: { placedStickersCount: 2, arMode: "webxr", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-14`, event_name: "SPEC_SHEET_OPENED", metadata: { model: "Porsche 911 992", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
-    { id: `EVT-${Date.now()}-15`, event_name: "COMMISSION_SUBMITTED", metadata: { model: "Porsche 911 992", totalPrice: 155100, utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-1`, event_name: "STUDIO_ENTER", metadata: { sessionId: "SES-IG-01", device: "Desktop", path: "/", utm_source: "instagram", utm_medium: "social_ad", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-2`, event_name: "STUDIO_ENTER", metadata: { sessionId: "SES-GG-02", device: "Mobile", path: "/", utm_source: "google", utm_medium: "cpc", utm_campaign: "bespoke_custom_cars" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-3`, event_name: "STUDIO_ENTER", metadata: { sessionId: "SES-YT-03", device: "Desktop", path: "/", utm_source: "youtube", utm_medium: "influencer", utm_campaign: "supercar_blondie_review" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-4`, event_name: "MODEL_SELECTED", metadata: { sessionId: "SES-IG-01", modelName: "Porsche 911 992", utm_source: "instagram", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-5`, event_name: "MODEL_SELECTED", metadata: { sessionId: "SES-GG-02", modelName: "Audi RS6 Avant", utm_source: "google", utm_campaign: "bespoke_custom_cars" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-6`, event_name: "PAINT_CHANGED", metadata: { sessionId: "SES-IG-01", finish: "Satin Matte Clearcoat", hex: "#d2b48c", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-7`, event_name: "PAINT_CHANGED", metadata: { sessionId: "SES-GG-02", finish: "High-Gloss Mirror Finish", hex: "#0a0a0a", utm_campaign: "bespoke_custom_cars" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-8`, event_name: "WHEELS_CHANGED", metadata: { sessionId: "SES-IG-01", wheelDesign: "Forged Aero Turbine", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-9`, event_name: "VIEW_MODE_TOGGLED", metadata: { sessionId: "SES-YT-03", angle: "Driver Side Profile (90°)", utm_campaign: "supercar_blondie_review" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-10`, event_name: "VIEW_MODE_TOGGLED", metadata: { sessionId: "SES-IG-01", angle: "3/4 Front Beauty View (45°)", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-11`, event_name: "AR_SESSION_STARTED", metadata: { sessionId: "SES-IG-01", arMode: "WebXR Hit-Test", angle: "AR Real-Car Camera (WebXR)", device: "Mobile", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-12`, event_name: "DECAL_APPLIED", metadata: { sessionId: "SES-IG-01", mode: "WebXR_AR_HitTest", location: "AR Real-Car Surface (WebXR)", stickerName: "Apex GT Crest", panelPreset: "door", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-13`, event_name: "AR_SNAPSHOT_CAPTURED", metadata: { sessionId: "SES-IG-01", placedStickersCount: 2, arMode: "webxr", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-14`, event_name: "SPEC_SHEET_OPENED", metadata: { sessionId: "SES-IG-01", model: "Porsche 911 992", utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
+    { id: `EVT-${Date.now()}-15`, event_name: "COMMISSION_SUBMITTED", metadata: { sessionId: "SES-IG-01", model: "Porsche 911 992", totalPrice: 155100, utm_campaign: "porsche_911_launch" }, created_at: new Date().toISOString() },
   ];
 
   if (supabase) {
@@ -823,7 +839,7 @@ export function getActiveViewerSessions(events: TelemetryEvent[]): ActiveViewerS
   const sessionMap = new Map<string, TelemetryEvent[]>();
 
   recentEvents.forEach((e) => {
-    const sId = (e.metadata?.sessionId as string) || e.id.split("-").slice(0, 2).join("-");
+    const sId = resolveEventSessionId(e);
     if (!sessionMap.has(sId)) sessionMap.set(sId, []);
     sessionMap.get(sId)!.push(e);
   });
@@ -904,9 +920,7 @@ export function computeRealAcquisition(
   >();
 
   events.forEach((e) => {
-    const sId =
-      (e.metadata?.sessionId as string) ||
-      e.id.split("-").slice(0, 2).join("-");
+    const sId = resolveEventSessionId(e);
     if (!sessionMap.has(sId)) {
       const src =
         (e.metadata?.utm_source as string) ||
