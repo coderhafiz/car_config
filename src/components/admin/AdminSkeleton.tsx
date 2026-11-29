@@ -1,6 +1,11 @@
 import React from "react";
 
-type SkeletonVariant = "overview" | "analytics" | "table" | "cards" | "insights";
+type SkeletonVariant =
+  | "overview"
+  | "analytics"
+  | "table"
+  | "cards"
+  | "insights";
 
 export function AdminPageSkeleton({
   variant = "overview",
@@ -65,7 +70,7 @@ export function AdminPageSkeleton({
               <div className="h-3 w-48 rounded bg-white/5" />
             </div>
             <div className="flex items-center justify-center py-4">
-              <div className="w-40 h-40 rounded-full border-[18px] border-white/10" />
+              <div className="w-40 h-40 rounded-full border-18p border-white/10" />
             </div>
             <div className="space-y-2.5 pt-2 border-t border-glass-border">
               {[0, 1, 2].map((i) => (
@@ -181,4 +186,3 @@ export function AdminPageSkeleton({
     </div>
   );
 }
-
