@@ -877,7 +877,7 @@ export default function ControlPanel({
             metallic={true}
             isGroupActive={!config.mattePaint}
             onSelect={(hex) =>
-              setConfig((p) => { trackStudioEvent("PAINT_CHANGED", { hex, matte: false, finish: "High-Gloss Mirror Finish" }); return { ...p, mainColor: hex, mattePaint: false, clearcoatRoughness: 0.008 }; })
+              setConfig((p) => { trackStudioEvent("PAINT_CHANGED", { hex, matte: false, finish: "High-Gloss Mirror Finish" }); return { ...p, mainColor: hex, mattePaint: false }; })
             }
           />
           <ColorSwatchRow
@@ -887,26 +887,9 @@ export default function ControlPanel({
             metallic={false}
             isGroupActive={Boolean(config.mattePaint)}
             onSelect={(hex) =>
-              setConfig((p) => { trackStudioEvent("PAINT_CHANGED", { hex, matte: true, finish: "Satin Matte Clearcoat" }); return { ...p, mainColor: hex, mattePaint: true, clearcoatRoughness: 0.48 }; })
+              setConfig((p) => { trackStudioEvent("PAINT_CHANGED", { hex, matte: true, finish: "Satin Matte Clearcoat" }); return { ...p, mainColor: hex, mattePaint: true }; })
             }
           />
-
-          {/* Temporary Clearcoat Roughness Tuning Slider */}
-          <div className="pt-2 border-t border-glass-border">
-            <SliderRow
-              label="Clearcoat Roughness (Temp)"
-              value={
-                config.clearcoatRoughness ??
-                (config.mattePaint ? 0.48 : 0.008)
-              }
-              min={0}
-              max={1}
-              step={0.01}
-              onChange={(v) =>
-                setConfig((p) => ({ ...p, clearcoatRoughness: v }))
-              }
-            />
-          </div>
 
           {/* Window Tint / Tinted Glass */}
           <div className="pt-2.5 border-t border-glass-border">
