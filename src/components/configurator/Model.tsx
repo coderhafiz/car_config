@@ -3120,6 +3120,9 @@ function createMatteWhiteShowroomTextures(): {
  *   sophisticated architectural studio tint harmonizing with the car's body color.
  */
 function getShowroomColorForCar(carHex: string): Color {
+  if (carHex.toLowerCase() === "#0a0a0a") {
+    return new Color("#161618");
+  }
   return new Color(carHex);
 }
 
@@ -3168,7 +3171,7 @@ export function Showroom({
     // automatically culls exterior walls if the camera orbits outside the room.
     const cubeInteriorMat = new MeshPhysicalMaterial({
       name: "ShowroomCubeInterior",
-      color: "#0a0a0a",
+      color: "#161618",
       map: diffuseMap,
       bumpMap: bumpMap,
       bumpScale: 0.015,
