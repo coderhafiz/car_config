@@ -7,11 +7,10 @@ import ControlPanel from "@/components/configurator/ControlPanel";
 import SpecificationSheet, {
   MultiAngleSnapshots,
 } from "@/components/configurator/SpecificationSheet";
-import ARStickerStudio from "@/components/configurator/ARStickerStudio";
 import LandingOverlay from "@/components/ui/LandingOverlay";
 import Loader from "@/components/ui/Loader";
 import { ConfigState, MODELS } from "@/components/configurator/Model";
-import { Sparkles, Share2, LayoutDashboard, Scan } from "lucide-react";
+import { Sparkles, Share2, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { useSafari } from "@/hooks/useSafari";
 import { trackStudioEvent, captureUTMParams } from "@/lib/telemetry";
@@ -30,7 +29,6 @@ export default function Home() {
   const [backgroundSceneStarted, setBackgroundSceneStarted] = useState(false);
   const [showHint, setShowHint] = useState(true);
   const [showSpecSheet, setShowSpecSheet] = useState(false);
-  const [showARStickers, setShowARStickers] = useState(false);
   const captureRef = useRef<(() => Promise<MultiAngleSnapshots>) | null>(null);
 
   // Auto-dismiss interaction hint after 5 seconds to keep the canvas clean
@@ -315,15 +313,6 @@ export default function Home() {
               <LayoutDashboard className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </Link>
             <button
-              id="ar-sticker-btn"
-              onClick={() => setShowARStickers(true)}
-              className="p-1.5 sm:px-2.5 lg:px-3 sm:py-2 glass rounded-[3px] glass-hover relative pointer-events-auto flex items-center justify-center gap-1.5 text-[9px] lg:text-[10px] font-bold uppercase tracking-[0.14em] text-[#026dfe] border border-[#026dfe]/40 hover:border-[#026dfe] transition-all cursor-pointer"
-              title="Point phone camera at a real car to apply stickers in AR (WebXR Hit-Test)"
-            >
-              <Scan className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span className="hidden sm:inline">AR Stickers</span>
-            </button>
-            <button
               id="share-config-btn"
               onClick={handleShare}
               className="p-1.5 sm:p-2 lg:p-2.5 glass rounded-[3px] glass-hover relative pointer-events-auto"
@@ -441,7 +430,6 @@ export default function Home() {
               isCollapsed={isCollapsed}
               setIsCollapsed={setIsCollapsed}
               onOpenSpecSheet={() => setShowSpecSheet(true)}
-              onOpenARStickers={() => setShowARStickers(true)}
             />
           )}
         </div>
@@ -486,12 +474,6 @@ export default function Home() {
               ? captureRef.current()
               : Promise.resolve({ front: "", back: "", left: "", right: "" })
           }
-        />
-        {/* WebXR Hit-Test AR Real-Car Sticker Placement Studio */}
-        <ARStickerStudio
-          isOpen={showARStickers}
-          onClose={() => setShowARStickers(false)}
-          initialStickerUrl={config.stickers?.[0]?.textureUrl}
         />
       </motion.div>
     </main>

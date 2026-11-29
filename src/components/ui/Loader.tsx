@@ -12,13 +12,16 @@ import {
   ShieldCheck,
   Gauge,
   Layers,
+  Info,
 } from "lucide-react";
+
+const FIRST_VISIT_STORAGE_KEY = "customly_has_visited_studio";
 
 const PLATFORM_FEATURES = [
   {
     icon: Palette,
     title: "Bespoke Paint & Finish Atelier",
-    desc: "Multi-stage metallic clearcoats, stealth satin-matte wraps, forged alloy finishes, and ceramic calipers.",
+    desc: "Multi-stage glossy clearcoats, stealth satin-matte finishes, forged alloy wheels, and ceramic calipers.",
     color: "#d16b54",
   },
   {
@@ -29,8 +32,8 @@ const PLATFORM_FEATURES = [
   },
   {
     icon: Scan,
-    title: "WebXR AR & 3D Decal Studio",
-    desc: "Project racing liveries onto curved 3D bodywork or point your phone at a real car in Augmented Reality.",
+    title: "3D Livery & Decal Studio",
+    desc: "Project custom racing liveries and uploaded emblems onto curved 3D bodywork with precision placement.",
     color: "#10b981",
   },
   {
@@ -49,9 +52,29 @@ export default function Loader({
   isSceneReady?: boolean;
 }) {
   const [liveProgress, setLiveProgress] = useState<number>(8);
-  const [activeAssetLabel, setActiveAssetLabel] = useState<string>(
-    "Initializing WebGL2 Studio & Overhead Superloop Lighting..."
-  );
+  const [isFirstVisit, setIsFirstVisit] = useState<boolean>(true);
+
+  // Detect whether this is a first-time visit and record completion once ready
+  useEffect(() => {
+    try {
+      const hasVisited = localStorage.getItem(FIRST_VISIT_STORAGE_KEY) === "1";
+      if (hasVisited) {
+        const raf = requestAnimationFrame(() => setIsFirstVisit(false));
+        return () => cancelAnimationFrame(raf);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isSceneReady) return;
+    try {
+      localStorage.setItem(FIRST_VISIT_STORAGE_KEY, "1");
+    } catch {
+      // ignore storage errors
+    }
+  }, [isSceneReady]);
 
   // Hook into Three.js DefaultLoadingManager + smooth background progress ticker
   useEffect(() => {
@@ -67,15 +90,6 @@ export default function Loader({
           ? Math.min(96, Math.round((itemsLoaded / itemsTotal) * 95))
           : 45;
       setLiveProgress((prev) => Math.max(prev, ratio));
-
-      const cleanName = url.split("/").pop() || "";
-      if (cleanName.includes(".glb") || cleanName.includes(".gltf")) {
-        setActiveAssetLabel("Streaming Draco-Compressed 3D Supercar Geometry...");
-      } else if (cleanName.includes(".ktx2")) {
-        setActiveAssetLabel("Transcoding KTX2 Interior Leather & Clearcoat Shaders...");
-      } else if (cleanName.includes(".hdr") || cleanName.includes(".exr")) {
-        setActiveAssetLabel("Calibrating Studio HDRI Reflections & Rim Lighting...");
-      }
     };
 
     // Smooth non-blocking progress glide so the bar never appears frozen while shaders compile
@@ -83,14 +97,8 @@ export default function Loader({
       setLiveProgress((prev) => {
         if (isSceneReady || externalProgress === 100) return 100;
         if (prev < 35) return prev + 3;
-        if (prev < 68) {
-          setActiveAssetLabel("Streaming Draco-Compressed 3D Supercar Geometry...");
-          return prev + 2;
-        }
-        if (prev < 92) {
-          setActiveAssetLabel("Compiling PBR Clearcoat & Interior Cabin Shaders...");
-          return prev + 0.8;
-        }
+        if (prev < 68) return prev + 2;
+        if (prev < 92) return prev + 0.8;
         return prev;
       });
     }, 140);
@@ -165,7 +173,7 @@ export default function Loader({
           >
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#d16b54]/10 border border-[#d16b54]/30 text-[#d16b54] text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.18em] sm:tracking-[0.22em]">
               <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
-              <span>Real-Time WebGL2 & WebXR Configurator</span>
+              <span>Real-Time 3D WebGL2 Configurator</span>
             </div>
 
             <h1 className="text-xl sm:text-4xl xl:text-5xl font-extrabold tracking-tight leading-[1.1] text-white">
@@ -178,9 +186,8 @@ export default function Loader({
             <p className="text-[11px] sm:text-sm text-[#d2e2ea]/70 leading-snug sm:leading-relaxed max-w-xl line-clamp-3 sm:line-clamp-none">
               Welcome to <strong className="text-white font-semibold">Customly-U</strong>. Explore our
               curated fleet of flagship supercars in an interactive 3D architectural studio. Tailor
-              multi-stage metallic and satin-matte finishes, cabin leathers, forged aero wheels,
-              and project custom racing decals onto curved bodywork in 3D or directly onto real cars via{" "}
-              <span className="text-[#026dfe] font-semibold">WebXR Augmented Reality</span>.
+              multi-stage glossy and satin-matte finishes, cabin leathers, forged aero wheels,
+              and project custom racing decals onto curved bodywork in real time.
             </p>
 
             {/* 4 Key Website Capabilities Grid (2x2 on both mobile and desktop to fit screen height) */}
@@ -292,20 +299,28 @@ export default function Loader({
 
       {/* Bottom Non-Blocking Background Loading Progress Footer */}
       <footer className="relative z-10 w-full max-w-7xl mx-auto px-3.5 sm:px-8 pb-2.5 sm:pb-6 pt-1 shrink-0">
-        <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl glass border border-glass-border bg-[#091117]/90 shadow-2xl space-y-1.5 sm:space-y-2.5">
-          <div className="flex items-center justify-between gap-2 text-[10px] sm:text-xs">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-2 border-[#026dfe] border-t-transparent animate-spin shrink-0" />
-              <span className="font-semibold text-white tracking-wide truncate">
-                {activeAssetLabel}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 sm:gap-3 text-[9px] sm:text-[11px] text-[#d2e2ea]/60 font-mono shrink-0">
-              <span className="hidden md:inline">NON-BLOCKING BACKGROUND WORKER</span>
-              <span className="text-white font-extrabold">
-                {Math.round(displayProgress)}% COMPLETE
-              </span>
-            </div>
+        <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl glass border border-glass-border bg-[#091117]/90 shadow-2xl space-y-2 sm:space-y-2.5">
+          {/* First-Time Visitor Notification above Linear Loader */}
+          <div className="flex items-start sm:items-center gap-2 sm:gap-2.5 text-[10px] sm:text-xs text-[#d2e2ea]/90 leading-snug">
+            <Info className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#026dfe] shrink-0 mt-0.5 sm:mt-0" />
+            <p className="min-w-0">
+              {isFirstVisit ? (
+                <>
+                  <span className="font-semibold text-white">
+                    Preparing the 3D configurator environment for your first visit.
+                  </span>{" "}
+                  <span className="text-[#d2e2ea]/70">
+                    This one-time setup caches the studio assets on your device — subsequent visits will not take as long.
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold text-white">
+                    Loading your cached 3D configurator environment...
+                  </span>
+                </>
+              )}
+            </p>
           </div>
 
           {/* Progress Track */}
