@@ -16,6 +16,7 @@ import {
   computeRealPreferences,
   RealPreferencesData,
 } from "@/lib/realAnalytics";
+import { AdminPageSkeleton } from "@/components/admin/AdminSkeleton";
 
 export default function CustomisationPreferencesPage() {
   const [selectedVehicle, setSelectedVehicle] = useState("all");
@@ -105,8 +106,12 @@ export default function CustomisationPreferencesPage() {
         </div>
       </div>
 
-      {/* Grid: Paint Finishes + Wheel Designs */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {isLoading ? (
+        <AdminPageSkeleton variant="analytics" />
+      ) : (
+        <>
+          {/* Grid: Paint Finishes + Wheel Designs */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Paint Choices */}
         <div className="rounded-2xl glass border border-glass-border p-6 shadow-2xl space-y-6">
           <div className="flex items-center justify-between border-b border-glass-border pb-4">
@@ -388,6 +393,8 @@ export default function CustomisationPreferencesPage() {
           )}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import {
   computeRealDashboardMetrics,
   computeRealPreferences,
 } from "@/lib/realAnalytics";
+import { AdminPageSkeleton } from "@/components/admin/AdminSkeleton";
 
 interface GeminiRecommendation {
   category?: RuleInsight["category"];
@@ -173,8 +174,12 @@ export default function InsightsCentrePage() {
         </button>
       </div>
 
-      {/* AI Executive Summary Card */}
-      {aiExecutiveSummary && (
+      {geminiStatus !== "complete" && !aiExecutiveSummary ? (
+        <AdminPageSkeleton variant="insights" />
+      ) : (
+        <>
+          {/* AI Executive Summary Card */}
+          {aiExecutiveSummary && (
         <div className="rounded-2xl glass border border-glass-border p-6 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-[#026dfe]/10 rounded-full blur-3xl pointer-events-none" />
           <div className="flex items-start gap-4">
@@ -273,6 +278,8 @@ export default function InsightsCentrePage() {
           </div>
         ))}
       </div>
+        </>
+      )}
     </div>
   );
 }

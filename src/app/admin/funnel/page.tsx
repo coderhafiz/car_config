@@ -14,6 +14,7 @@ import {
   computeRealFunnel,
   RealFunnelData,
 } from "@/lib/realAnalytics";
+import { AdminPageSkeleton } from "@/components/admin/AdminSkeleton";
 
 export default function ConfiguratorFunnelPage() {
   const [isLoading, setIsLoading] = useState(true);
@@ -75,8 +76,12 @@ export default function ConfiguratorFunnelPage() {
         </button>
       </div>
 
-      {/* 5-Step Funnel Visualizer */}
-      <div className="rounded-2xl glass border border-glass-border p-6 shadow-2xl space-y-6">
+      {isLoading ? (
+        <AdminPageSkeleton variant="analytics" />
+      ) : (
+        <>
+          {/* 5-Step Funnel Visualizer */}
+          <div className="rounded-2xl glass border border-glass-border p-6 shadow-2xl space-y-6">
         <div className="flex items-center justify-between pb-4 border-b border-glass-border">
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wider text-white">
@@ -252,6 +257,8 @@ export default function ConfiguratorFunnelPage() {
           </div>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

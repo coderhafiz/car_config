@@ -11,6 +11,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { fetchAllRealSavedBuilds, RealSavedBuild } from "@/lib/realAnalytics";
+import { AdminPageSkeleton } from "@/components/admin/AdminSkeleton";
 
 export default function SavedConfigurationsPage() {
   const [builds, setBuilds] = useState<RealSavedBuild[]>([]);
@@ -129,8 +130,12 @@ export default function SavedConfigurationsPage() {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      {isLoading ? (
+        <AdminPageSkeleton variant="cards" />
+      ) : (
+        <>
+          {/* Filter and Search Bar */}
+          <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-[#d2e2ea]/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -270,6 +275,8 @@ export default function SavedConfigurationsPage() {
             </div>
           ))}
         </div>
+      )}
+        </>
       )}
     </div>
   );

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { VehicleCommissionLead } from "@/lib/adminData";
 import { fetchAllRealLeads } from "@/lib/realAnalytics";
+import { AdminPageSkeleton } from "@/components/admin/AdminSkeleton";
 
 export default function CommissionsPipelinePage() {
   const [leads, setLeads] = useState<VehicleCommissionLead[]>([]);
@@ -143,8 +144,12 @@ export default function CommissionsPipelinePage() {
         </div>
       </div>
 
-      {/* 3 Metric Pills */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {isLoading ? (
+        <AdminPageSkeleton variant="table" />
+      ) : (
+        <>
+          {/* 3 Metric Pills */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-2xl glass border border-glass-border shadow-xl">
           <span className="text-[10px] uppercase font-bold text-[#d2e2ea]/50 tracking-[0.2em]">
             Total Pipeline Value
@@ -441,6 +446,8 @@ export default function CommissionsPipelinePage() {
             </button>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );
