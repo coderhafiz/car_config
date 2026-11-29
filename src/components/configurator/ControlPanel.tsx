@@ -745,7 +745,7 @@ export default function ControlPanel({
       >
         <div className="space-y-2.5">
           <ColorSwatchRow
-            label="Metallic Paint"
+            label="Metallic Finish"
             swatches={BODY_COLORS}
             current={config.mainColor}
             metallic={true}
@@ -755,7 +755,7 @@ export default function ControlPanel({
             }
           />
           <ColorSwatchRow
-            label="Matte Paint"
+            label="Matte Finish"
             swatches={MATTE_BODY_COLORS}
             current={config.mainColor}
             metallic={false}

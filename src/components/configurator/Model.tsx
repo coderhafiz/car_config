@@ -2444,12 +2444,15 @@ export function Model({
                   },
                 );
               }
-              // Realistic automotive metallic paint: metallic flake basecoat + glossy clearcoat lacquer
-              mat.metalness = 0.68;
-              mat.roughness = 0.22;
+              // Realistic automotive metallic finish: high-sparkle metallic basecoat + deep wet-look mirror clearcoat lacquer
+              mat.metalness = 0.78;
+              mat.roughness = 0.12;
               mat.clearcoat = 1.0;
-              mat.clearcoatRoughness = 0.04;
-              mat.envMapIntensity = 1.25;
+              mat.clearcoatRoughness = 0.008;
+              mat.ior = 1.65;
+              mat.reflectivity = 1.0;
+              mat.specularIntensity = 1.35;
+              mat.envMapIntensity = 1.85;
               mat.side = FrontSide;
               paintSet.add(mat);
               if (!bodyMeshes.includes(child)) {
@@ -2795,17 +2798,21 @@ export function Model({
         mat.roughness = 0.9;
         mat.clearcoat = 0.0;
         mat.clearcoatRoughness = 0.0;
+        mat.ior = 1.45;
+        mat.reflectivity = 0.35;
         mat.specularIntensity = 0.12;
         mat.envMapIntensity = 0.3;
         mat.metalnessMap = null;
         mat.roughnessMap = null;
       } else {
-        mat.metalness = 0.68;
-        mat.roughness = 0.22;
+        mat.metalness = 0.78;
+        mat.roughness = 0.12;
         mat.clearcoat = 1.0;
-        mat.clearcoatRoughness = 0.04;
-        mat.specularIntensity = 1.0;
-        mat.envMapIntensity = 1.25;
+        mat.clearcoatRoughness = 0.008;
+        mat.ior = 1.65;
+        mat.reflectivity = 1.0;
+        mat.specularIntensity = 1.35;
+        mat.envMapIntensity = 1.85;
       }
       if (needsRecompile) {
         mat.needsUpdate = true;
