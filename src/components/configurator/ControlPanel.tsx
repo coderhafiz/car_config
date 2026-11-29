@@ -1399,29 +1399,46 @@ export default function ControlPanel({
 
   return (
     <>
-      {/* Desktop 4-Angle Quick View Switcher (Positioned at bottom-center where the purple arrow indicates) */}
-      <div className="hidden sm:flex fixed bottom-10 left-[38%] lg:left-[40%] -translate-x-1/2 z-30 pointer-events-auto items-center gap-2 p-1.5 glass rounded-sm border border-glass-border shadow-2xl">
-        {carAngleViews.map((v) => {
-          const isSelected = activeAngleId === v.id;
-          return (
-            <button
-              key={v.id}
-              type="button"
-              onClick={() => handleSelectCarAngle(v.id, v.angle)}
-              className={`px-3 py-1.5 rounded-[3px] border flex items-center gap-2 transition-all cursor-pointer ${
-                isSelected
-                  ? "bg-brand/25 border-[#d16b54] text-white shadow-md"
-                  : "border-transparent hover:border-glass-border hover:bg-white/5 text-text-muted hover:text-white"
-              }`}
-              title={`Switch to ${v.label} View`}
-            >
-              {renderAngleIcon(v.id)}
-              <span className="text-[9px] font-bold uppercase tracking-[0.18em]">
-                {v.label}
-              </span>
-            </button>
-          );
-        })}
+      {/* Desktop 4-Angle Quick View Switcher + Drag to Rotate Instruction */}
+      <div className="hidden sm:flex fixed bottom-10 left-[42%] lg:left-[43%] -translate-x-1/2 z-30 pointer-events-none items-center gap-4">
+        <div className="pointer-events-auto flex items-center gap-2 p-1.5 glass rounded-sm border border-glass-border shadow-2xl">
+          {carAngleViews.map((v) => {
+            const isSelected = activeAngleId === v.id;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => handleSelectCarAngle(v.id, v.angle)}
+                className={`px-3 py-1.5 rounded-[3px] border flex items-center gap-2 transition-all cursor-pointer ${
+                  isSelected
+                    ? "bg-brand/25 border-[#d16b54] text-white shadow-md"
+                    : "border-transparent hover:border-glass-border hover:bg-white/5 text-text-muted hover:text-white"
+                }`}
+                title={`Switch to ${v.label} View`}
+              >
+                {renderAngleIcon(v.id)}
+                <span className="text-[9px] font-bold uppercase tracking-[0.18em]">
+                  {v.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Desktop Drag to Rotate Instruction (Right side of view toggle icons, center-aligned with gap) */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="px-4 py-2.5 glass rounded-sm flex items-center gap-2 whitespace-nowrap border border-glass-border shadow-2xl"
+        >
+          <div
+            className="w-1.5 h-1.5 rounded-full animate-pulse"
+            style={{ backgroundColor: "var(--brand-secondary)" }}
+          />
+          <p className="text-[9px] font-semibold text-text-muted uppercase tracking-[0.2em]">
+            Drag to rotate vehicle
+          </p>
+        </motion.div>
       </div>
 
       <div className="fixed bottom-0 sm:bottom-auto sm:top-24 left-0 w-full sm:left-auto sm:right-6 sm:w-102 z-40 select-none landscape-optimized-panel">
