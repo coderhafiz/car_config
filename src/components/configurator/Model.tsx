@@ -2780,7 +2780,7 @@ export function Model({
     targetPaintColor.current.set(config.mainColor);
   }, [config.mainColor]);
 
-  // Apply matte vs metallic PBR finish ONLY when mattePaint or scene actually changes
+  // Apply matte (metallic base + matte clearcoat) vs metallic gloss PBR finish
   useEffect(() => {
     const isMatte = Boolean(config.mattePaint);
     const finishChanged = lastAppliedMatteRef.current !== isMatte;
@@ -2790,21 +2790,23 @@ export function Model({
       (scene?.userData?.paintMaterials as MeshPhysicalMaterial[]) || EMPTY_MATS;
     for (let i = 0; i < paintMats.length; i++) {
       const mat = paintMats[i];
-      const targetClearcoat = isMatte ? 0.0 : 1.0;
+      const targetClearcoat = 1.0;
       const needsRecompile =
         finishChanged && Math.abs(mat.clearcoat - targetClearcoat) > 0.01;
       if (isMatte) {
-        mat.metalness = 0.0;
-        mat.roughness = 0.9;
-        mat.clearcoat = 0.0;
-        mat.clearcoatRoughness = 0.0;
-        mat.ior = 1.45;
-        mat.reflectivity = 0.35;
-        mat.specularIntensity = 0.12;
-        mat.envMapIntensity = 0.3;
+        // OEM Satin/Matte Finish: metallic base coat under a diffused matte clearcoat
+        mat.metalness = 0.68;
+        mat.roughness = 0.38;
+        mat.clearcoat = 1.0;
+        mat.clearcoatRoughness = 0.48;
+        mat.ior = 1.5;
+        mat.reflectivity = 0.6;
+        mat.specularIntensity = 0.55;
+        mat.envMapIntensity = 0.85;
         mat.metalnessMap = null;
         mat.roughnessMap = null;
       } else {
+        // High-Gloss Metallic Finish: deep metallic base under a mirror-smooth clearcoat
         mat.metalness = 0.78;
         mat.roughness = 0.12;
         mat.clearcoat = 1.0;
