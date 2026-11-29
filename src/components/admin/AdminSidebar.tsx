@@ -21,6 +21,21 @@ export function AdminSidebar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [depositsCount, setDepositsCount] = useState<number>(0);
+  // Optimistic active route so clicked sidebar links highlight immediately during route/data loading
+  const [pendingNav, setPendingNav] = useState<{
+    from: string;
+    to: string;
+  } | null>(null);
+
+  const activeHref =
+    pendingNav && pendingNav.from === pathname ? pendingNav.to : pathname;
+
+  const handleNavClick = (href: string) => {
+    if (href !== pathname) {
+      setPendingNav({ from: pathname, to: href });
+    }
+    setIsOpen(false);
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -113,7 +128,11 @@ export function AdminSidebar() {
       >
         {/* Brand Header */}
         <div className="h-18 px-6 border-b border-glass-border flex items-center justify-between">
-          <Link href="/admin/dashboard" className="flex items-center gap-2">
+          <Link
+            href="/admin/dashboard"
+            onClick={() => handleNavClick("/admin/dashboard")}
+            className="flex items-center gap-2"
+          >
             <div className="flex flex-col">
               <span
                 className="text-base font-normal tracking-[0.16em] uppercase text-white"
@@ -156,14 +175,14 @@ export function AdminSidebar() {
           </div>
 
           {navItems.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = activeHref === item.href;
             const Icon = item.icon;
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setIsOpen(false)}
+                onClick={() => handleNavClick(item.href)}
                 className={`group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
                   isActive
                     ? "bg-linear-to-r from-[rgba(209,107,84,0.3)] via-[rgba(209,107,84,0.18)] to-[rgba(2,109,254,0.15)] text-white border border-[rgba(209,107,84,0.7)] shadow-lg shadow-[#d16b54]/20 backdrop-blur-md"

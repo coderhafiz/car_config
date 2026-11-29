@@ -31,6 +31,7 @@ import {
 } from "@/lib/realAnalytics";
 
 export default function AdminDashboardPage() {
+  const [isLoading, setIsLoading] = useState(true);
   const [metrics, setMetrics] = useState<RealDashboardMetrics>({
     commissionPipelineValue: 0,
     depositsCollectedValue: 0,
@@ -57,13 +58,16 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     let isMounted = true;
-    Promise.all([fetchAllRealEvents(), fetchAllRealLeads()]).then(
-      ([events, leads]) => {
+    Promise.all([fetchAllRealEvents(), fetchAllRealLeads()])
+      .then(([events, leads]) => {
         if (isMounted) {
           setMetrics(computeRealDashboardMetrics(events, leads));
+          setIsLoading(false);
         }
-      },
-    );
+      })
+      .catch(() => {
+        if (isMounted) setIsLoading(false);
+      });
     return () => {
       isMounted = false;
     };
@@ -83,6 +87,94 @@ export default function AdminDashboardPage() {
           </p>
         </div>
       </div>
+
+      {isLoading ? (
+        <div className="space-y-8 animate-pulse" aria-label="Loading dashboard">
+          {/* Skeleton: 4 Metric Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[0, 1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                className="rounded-2xl glass border border-glass-border p-5 space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="h-3 w-28 rounded bg-white/10" />
+                  <div className="w-8 h-8 rounded-xl bg-white/10" />
+                </div>
+                <div className="h-7 w-24 rounded bg-white/15" />
+                <div className="flex items-center justify-between">
+                  <div className="h-4 w-16 rounded-full bg-white/10" />
+                  <div className="h-3 w-24 rounded bg-white/5" />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Skeleton: Charts Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 rounded-2xl glass border border-glass-border p-6 space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="space-y-2">
+                  <div className="h-4 w-44 rounded bg-white/10" />
+                  <div className="h-3 w-56 rounded bg-white/5" />
+                </div>
+                <div className="flex gap-3">
+                  <div className="h-3 w-16 rounded bg-white/10" />
+                  <div className="h-3 w-16 rounded bg-white/10" />
+                </div>
+              </div>
+              <div className="h-72 w-full rounded-xl bg-white/5" />
+            </div>
+
+            <div className="rounded-2xl glass border border-glass-border p-6 flex flex-col justify-between space-y-4">
+              <div className="space-y-2">
+                <div className="h-4 w-36 rounded bg-white/10" />
+                <div className="h-3 w-48 rounded bg-white/5" />
+              </div>
+              <div className="flex items-center justify-center py-4">
+                <div className="w-40 h-40 rounded-full border-[18px] border-white/10" />
+              </div>
+              <div className="space-y-2.5 pt-2 border-t border-glass-border">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="flex items-center justify-between">
+                    <div className="h-3 w-28 rounded bg-white/10" />
+                    <div className="h-3 w-10 rounded bg-white/10" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Skeleton: Bottom Section */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 rounded-2xl glass border border-glass-border p-6 space-y-4">
+              <div className="flex items-center justify-between pb-4 border-b border-glass-border">
+                <div className="space-y-2">
+                  <div className="h-4 w-40 rounded bg-white/10" />
+                  <div className="h-3 w-64 rounded bg-white/5" />
+                </div>
+                <div className="h-3 w-16 rounded bg-white/10" />
+              </div>
+              <div className="space-y-3">
+                {[0, 1, 2].map((r) => (
+                  <div key={r} className="h-10 w-full rounded-lg bg-white/5" />
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl glass border border-glass-border p-6 flex flex-col justify-between space-y-6">
+              <div className="space-y-3">
+                <div className="h-5 w-32 rounded-full bg-white/10" />
+                <div className="h-5 w-48 rounded bg-white/15" />
+                <div className="h-3 w-full rounded bg-white/5" />
+                <div className="h-3 w-4/5 rounded bg-white/5" />
+              </div>
+              <div className="h-10 w-full rounded-xl bg-white/10" />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
 
       {/* 4 Metric Cards Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -336,8 +428,8 @@ export default function AdminDashboardPage() {
             <div className="py-12 text-center text-[#d2e2ea]/40 text-xs">
               <p>No orders or inquiries recorded yet.</p>
               <p className="mt-1 text-[#d2e2ea]/30">
-                Customize a car in the 3D Studio or click &ldquo;Seed Real Test
-                Data&rdquo; above.
+                Customize a car and submit a build in the 3D Studio to see
+                orders here.
               </p>
             </div>
           ) : (
@@ -425,6 +517,8 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }
