@@ -1400,7 +1400,7 @@ export default function ControlPanel({
   return (
     <>
       {/* Desktop 4-Angle Quick View Switcher + Drag to Rotate Instruction */}
-      <div className="hidden sm:flex fixed bottom-10 left-[42%] lg:left-[43%] -translate-x-1/2 z-30 pointer-events-none items-center gap-4">
+      <div className="hidden sm:flex fixed bottom-10 left-1/2 -translate-x-1/2 z-30 pointer-events-none items-center gap-4">
         <div className="pointer-events-auto flex items-center gap-2 p-1.5 glass rounded-sm border border-glass-border shadow-2xl">
           {carAngleViews.map((v) => {
             const isSelected = activeAngleId === v.id;
