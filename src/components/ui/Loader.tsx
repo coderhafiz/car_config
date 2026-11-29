@@ -111,7 +111,7 @@ export default function Loader({
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.02, filter: "blur(8px)" }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-150 bg-[#06090b] text-white flex flex-col justify-between overflow-y-auto overflow-x-hidden select-none custom-scrollbar"
+      className="fixed inset-0 z-150 h-dvh w-full bg-[#06090b] text-white flex flex-col justify-between overflow-hidden select-none"
     >
       {/* Ambient Background Glows */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -134,10 +134,10 @@ export default function Loader({
       </div>
 
       {/* Top Navbar (Clean without "Bespoke") */}
-      <header className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 flex items-center justify-between gap-3">
+      <header className="relative z-10 w-full max-w-7xl mx-auto px-3.5 sm:px-8 pt-2.5 sm:pt-5 pb-1 shrink-0 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <span
-            className="text-sm sm:text-xl font-normal tracking-[0.16em] text-white"
+            className="text-xs sm:text-xl font-normal tracking-[0.14em] sm:tracking-[0.16em] text-white"
             style={{ fontFamily: "'Drason', sans-serif" }}
           >
             customly-<span className="text-[#d16b54]">U</span>
@@ -145,37 +145,37 @@ export default function Loader({
         </div>
 
         {/* Non-blocking Background Engine Pill */}
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-glass-border bg-white/3 text-[10px] font-semibold tracking-wider uppercase text-[#d2e2ea]/85">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <Cpu className="w-3.5 h-3.5 text-[#026dfe]" />
+        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full glass border border-glass-border bg-white/3 text-[9px] sm:text-[10px] font-semibold tracking-wider uppercase text-[#d2e2ea]/85">
+          <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <Cpu className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#026dfe]" />
           <span className="hidden sm:inline">Background 3D Scene Setup</span>
           <span className="font-mono font-bold text-white">{Math.round(displayProgress)}%</span>
         </div>
       </header>
 
-      {/* Main Split Hero Content: Editorial Headline + 4 Feature Cards + Hero Image */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 my-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+      {/* Main Split Hero Content: Fits 100% within viewport height without scrolling */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-3.5 sm:px-8 flex-1 min-h-0 flex items-center">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-5 lg:gap-8 items-center">
           {/* Left Column: Editorial Headline, Introduction & 4 Feature Cards (6 cols) */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-6 space-y-4 sm:space-y-5"
+            transition={{ duration: 0.55 }}
+            className="lg:col-span-6 space-y-2 sm:space-y-4"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d16b54]/10 border border-[#d16b54]/30 text-[#d16b54] text-[10px] font-bold uppercase tracking-[0.22em]">
-              <Sparkles className="w-3 h-3" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#d16b54]/10 border border-[#d16b54]/30 text-[#d16b54] text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.18em] sm:tracking-[0.22em]">
+              <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
               <span>Real-Time WebGL2 & WebXR Configurator</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl xl:text-5xl font-extrabold tracking-tight leading-[1.12] text-white">
+            <h1 className="text-xl sm:text-4xl xl:text-5xl font-extrabold tracking-tight leading-[1.1] text-white">
               Sculpted in Light.{" "}
               <span className="bg-linear-to-r from-[#edf2f4] via-[#9cc6e8] to-[#d16b54] bg-clip-text text-transparent">
                 Engineered to Your Spec.
               </span>
             </h1>
 
-            <p className="text-xs sm:text-sm text-[#d2e2ea]/70 leading-relaxed max-w-xl">
+            <p className="text-[11px] sm:text-sm text-[#d2e2ea]/70 leading-snug sm:leading-relaxed max-w-xl line-clamp-3 sm:line-clamp-none">
               Welcome to <strong className="text-white font-semibold">Customly-U</strong>. Explore our
               curated fleet of flagship supercars in an interactive 3D architectural studio. Tailor
               multi-stage metallic and satin-matte finishes, cabin leathers, forged aero wheels,
@@ -183,30 +183,30 @@ export default function Loader({
               <span className="text-[#026dfe] font-semibold">WebXR Augmented Reality</span>.
             </p>
 
-            {/* 4 Key Website Capabilities Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            {/* 4 Key Website Capabilities Grid (2x2 on both mobile and desktop to fit screen height) */}
+            <div className="grid grid-cols-2 gap-1.5 sm:gap-2.5 pt-0.5">
               {PLATFORM_FEATURES.map((feat) => {
                 const Icon = feat.icon;
                 return (
                   <div
                     key={feat.title}
-                    className="p-3 rounded-xl glass border border-glass-border bg-white/2 hover:bg-white/4 transition flex items-start gap-3"
+                    className="p-2 sm:p-3 rounded-xl glass border border-glass-border bg-white/2 hover:bg-white/4 transition flex items-start gap-2 sm:gap-3"
                   >
                     <div
-                      className="p-2 rounded-lg shrink-0 mt-0.5"
+                      className="p-1.5 sm:p-2 rounded-lg shrink-0 mt-0.5"
                       style={{
                         backgroundColor: `${feat.color}18`,
                         border: `1px solid ${feat.color}40`,
                         color: feat.color,
                       }}
                     >
-                      <Icon className="w-4 h-4" />
+                      <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
-                    <div>
-                      <h3 className="text-xs font-bold text-white tracking-wide">
+                    <div className="min-w-0">
+                      <h3 className="text-[10px] sm:text-xs font-bold text-white tracking-wide leading-tight truncate sm:whitespace-normal">
                         {feat.title}
                       </h3>
-                      <p className="text-[11px] text-[#d2e2ea]/55 leading-snug mt-0.5">
+                      <p className="text-[9px] sm:text-[11px] text-[#d2e2ea]/55 leading-tight sm:leading-snug mt-0.5 line-clamp-2 sm:line-clamp-none">
                         {feat.desc}
                       </p>
                     </div>
@@ -220,10 +220,10 @@ export default function Loader({
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.75, delay: 0.1 }}
+            transition={{ duration: 0.7, delay: 0.08 }}
             className="lg:col-span-6"
           >
-            <div className="relative rounded-2xl overflow-hidden glass border border-glass-border shadow-2xl bg-[#070d12] aspect-16/10 group">
+            <div className="relative rounded-xl sm:rounded-2xl overflow-hidden glass border border-glass-border shadow-2xl bg-[#070d12] h-36 sm:h-52 lg:h-auto lg:aspect-16/10 w-full group">
               {/* Zero-Latency Local High-Angle Studio Vector Artwork Base Layer */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -255,34 +255,34 @@ export default function Loader({
               />
 
               {/* Top Camera Telemetry Overlay on Hero Image */}
-              <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 pointer-events-none">
-                <div className="px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md border border-white/10 text-[9px] font-mono uppercase tracking-widest text-[#d2e2ea]/90 flex items-center gap-1.5">
+              <div className="absolute top-2 left-2.5 right-2.5 sm:top-3.5 sm:left-3.5 sm:right-3.5 flex items-center justify-between gap-2 pointer-events-none">
+                <div className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-black/65 backdrop-blur-md border border-white/10 text-[8px] sm:text-[9px] font-mono uppercase tracking-widest text-[#d2e2ea]/90 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#026dfe]" />
-                  <span>CAM 01 · HIGH-ANGLE 38° STUDIO OVERHEAD</span>
+                  <span>CAM 01 · HIGH-ANGLE 38° OVERHEAD</span>
                 </div>
-                <div className="px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md border border-[#d16b54]/40 text-[9px] font-mono uppercase tracking-widest text-[#d16b54] flex items-center gap-1">
-                  <Gauge className="w-3 h-3" />
-                  <span>620 HP · 0-100 2.9S</span>
+                <div className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-black/65 backdrop-blur-md border border-[#d16b54]/40 text-[8px] sm:text-[9px] font-mono uppercase tracking-widest text-[#d16b54] flex items-center gap-1">
+                  <Gauge className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                  <span>620 HP · 2.9S</span>
                 </div>
               </div>
 
               {/* Bottom Hero Caption & Spec Bar inside Image Card */}
-              <div className="absolute bottom-3.5 left-3.5 right-3.5 flex flex-col sm:flex-row sm:items-end justify-between gap-2 pointer-events-none">
+              <div className="absolute bottom-2 left-2.5 right-2.5 sm:bottom-3.5 sm:left-3.5 sm:right-3.5 flex items-end justify-between gap-2 pointer-events-none">
                 <div>
-                  <div className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#026dfe]">
+                  <div className="text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.2em] sm:tracking-[0.24em] text-[#026dfe]">
                     Flagship Studio Preview
                   </div>
-                  <div className="text-sm sm:text-base font-extrabold text-white tracking-wide">
+                  <div className="text-xs sm:text-base font-extrabold text-white tracking-wide leading-tight">
                     911 GT3 / R8 Aero Edition
                   </div>
-                  <div className="text-[10px] text-[#d2e2ea]/65">
+                  <div className="hidden sm:block text-[10px] text-[#d2e2ea]/65">
                     Obsidian Satin Clearcoat · Forged Champagne Gold Turbines · Ceramic Calipers
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[9px] font-bold uppercase tracking-wider self-start sm:self-auto">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>60 FPS WebGL2 Ready</span>
+                <div className="flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[8px] sm:text-[9px] font-bold uppercase tracking-wider shrink-0">
+                  <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                  <span>60 FPS WebGL2</span>
                 </div>
               </div>
             </div>
@@ -291,17 +291,17 @@ export default function Loader({
       </div>
 
       {/* Bottom Non-Blocking Background Loading Progress Footer */}
-      <footer className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-5 sm:pb-7">
-        <div className="p-3.5 sm:p-4 rounded-2xl glass border border-glass-border bg-[#091117]/90 shadow-2xl space-y-2.5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
-            <div className="flex items-center gap-2.5">
-              <div className="w-4 h-4 rounded-full border-2 border-[#026dfe] border-t-transparent animate-spin shrink-0" />
-              <span className="font-semibold text-white tracking-wide">
+      <footer className="relative z-10 w-full max-w-7xl mx-auto px-3.5 sm:px-8 pb-2.5 sm:pb-6 pt-1 shrink-0">
+        <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl glass border border-glass-border bg-[#091117]/90 shadow-2xl space-y-1.5 sm:space-y-2.5">
+          <div className="flex items-center justify-between gap-2 text-[10px] sm:text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-2 border-[#026dfe] border-t-transparent animate-spin shrink-0" />
+              <span className="font-semibold text-white tracking-wide truncate">
                 {activeAssetLabel}
               </span>
             </div>
-            <div className="flex items-center gap-3 text-[11px] text-[#d2e2ea]/60 font-mono">
-              <span>NON-BLOCKING BACKGROUND WORKER</span>
+            <div className="flex items-center gap-2 sm:gap-3 text-[9px] sm:text-[11px] text-[#d2e2ea]/60 font-mono shrink-0">
+              <span className="hidden md:inline">NON-BLOCKING BACKGROUND WORKER</span>
               <span className="text-white font-extrabold">
                 {Math.round(displayProgress)}% COMPLETE
               </span>
@@ -309,7 +309,7 @@ export default function Loader({
           </div>
 
           {/* Progress Track */}
-          <div className="w-full h-1.5 bg-white/8 rounded-full overflow-hidden">
+          <div className="w-full h-1 sm:h-1.5 bg-white/8 rounded-full overflow-hidden">
             <motion.div
               initial={{ width: "8%" }}
               animate={{ width: `${displayProgress}%` }}
