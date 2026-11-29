@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   DollarSign,
@@ -10,9 +10,6 @@ import {
   ArrowRight,
   Sparkles,
   ChevronRight,
-  RefreshCw,
-  Database,
-  Trash2,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -31,14 +28,9 @@ import {
   fetchAllRealLeads,
   computeRealDashboardMetrics,
   RealDashboardMetrics,
-  seedRealTelemetryData,
-  clearAllRealTelemetry,
 } from "@/lib/realAnalytics";
 
 export default function AdminDashboardPage() {
-  const [timeRange, setTimeRange] = useState("7D");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSeeding, setIsSeeding] = useState(false);
   const [metrics, setMetrics] = useState<RealDashboardMetrics>({
     commissionPipelineValue: 0,
     depositsCollectedValue: 0,
@@ -63,29 +55,12 @@ export default function AdminDashboardPage() {
     recentLeads: [],
   });
 
-  const refreshData = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const [events, leads] = await Promise.all([
-        fetchAllRealEvents(),
-        fetchAllRealLeads(),
-      ]);
-      const computed = computeRealDashboardMetrics(events, leads);
-      setMetrics(computed);
-    } catch (err) {
-      console.error("Error loading real analytics", err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
     let isMounted = true;
     Promise.all([fetchAllRealEvents(), fetchAllRealLeads()]).then(
       ([events, leads]) => {
         if (isMounted) {
           setMetrics(computeRealDashboardMetrics(events, leads));
-          setIsLoading(false);
         }
       },
     );
@@ -93,32 +68,6 @@ export default function AdminDashboardPage() {
       isMounted = false;
     };
   }, []);
-
-  const handleSeedTraffic = async () => {
-    setIsSeeding(true);
-    try {
-      await seedRealTelemetryData();
-      await refreshData();
-    } finally {
-      setIsSeeding(false);
-    }
-  };
-
-  const handleClearData = async () => {
-    if (
-      confirm(
-        "Reset real telemetry and leads? All local and test records will be cleared.",
-      )
-    ) {
-      setIsLoading(true);
-      try {
-        await clearAllRealTelemetry();
-        await refreshData();
-      } finally {
-        setIsLoading(false);
-      }
-    }
-  };
 
   return (
     <div className="space-y-8">
@@ -132,53 +81,6 @@ export default function AdminDashboardPage() {
             Aggregated in real-time from Supabase events and customer 3D studio
             sessions.
           </p>
-        </div>
-
-        {/* Live Actions & Date Range Selector */}
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          <button
-            onClick={refreshData}
-            title="Refresh Live Data"
-            className="p-2 rounded-xl glass border border-glass-border text-[#d2e2ea]/70 hover:text-white transition flex items-center gap-1.5 text-xs shadow-lg"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#d16b54]" : ""}`}
-            />
-            <span>Sync</span>
-          </button>
-
-          <button
-            onClick={handleSeedTraffic}
-            disabled={isSeeding}
-            className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20 transition flex items-center gap-1.5 text-xs font-semibold shadow-lg shadow-emerald-950/20"
-          >
-            <Database className="w-3.5 h-3.5" />
-            <span>{isSeeding ? "Seeding..." : "Seed Real Test Data"}</span>
-          </button>
-
-          <button
-            onClick={handleClearData}
-            title="Reset telemetry"
-            className="p-2 rounded-xl glass border border-glass-border text-[#d2e2ea]/40 hover:text-red-400 transition shadow-lg"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
-
-          <div className="flex items-center gap-1 glass border border-glass-border rounded-xl p-1 shadow-lg">
-            {["24H", "7D", "30D", "All"].map((range) => (
-              <button
-                key={range}
-                onClick={() => setTimeRange(range)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
-                  timeRange === range
-                    ? "bg-linear-to-r from-[#d16b54] to-[#b3533e] text-white shadow-md shadow-[#d16b54]/30"
-                    : "text-[#d2e2ea]/60 hover:text-white"
-                }`}
-              >
-                {range}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 

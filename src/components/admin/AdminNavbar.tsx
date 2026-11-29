@@ -95,6 +95,16 @@ export function AdminNavbar() {
 
   const unreadCount = notifications.filter((n) => n.unread).length;
 
+  // Close the active viewers inspector with the Escape key
+  useEffect(() => {
+    if (!viewersModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setViewersModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [viewersModalOpen]);
+
   const markAllRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
   };
@@ -220,8 +230,14 @@ export function AdminNavbar() {
 
       {/* Active Viewers Modal / Drawer */}
       {viewersModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-xl rounded-2xl glass border border-glass-border shadow-2xl p-6 space-y-6 text-white max-h-[90vh] overflow-y-auto">
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => setViewersModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-xl rounded-2xl glass border border-glass-border shadow-2xl p-6 space-y-6 text-white max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-glass-border pb-4">
               <div className="flex items-center gap-3">
